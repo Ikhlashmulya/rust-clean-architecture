@@ -5,8 +5,10 @@ edition = "2024"
 
 [dependencies]
 ammonia = "4.2.6"
+async-trait = "0.1.92"
 axum = "0.8.9"
 dotenvy = "0.15.7"
+futures = "0.3.34"
 serde_json = "1.0.157"
 sqlx = { version = "0.9.1", features = ["runtime-tokio", "tls-rustls", "postgres", "macros"] }
 tokio = { version = "1.54.2", features = ["full"] }
