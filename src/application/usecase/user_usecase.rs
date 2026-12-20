@@ -63,9 +63,9 @@ impl UserUsecase {
             return Err(AppError::NotFound("user not found".to_string()));
         }
 
-        self.user_repo.delete(user.unwrap().username).await?;
+        let result = self.user_repo.delete(user.unwrap().username).await?;
 
-        Ok(true)
+        Ok(result)
     }
 
     pub async fn find_by_username(&self, username: String) -> Result<Option<UserResponse>, AppError> {
