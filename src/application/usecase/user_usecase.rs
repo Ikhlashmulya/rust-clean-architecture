@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use bcrypt::DEFAULT_COST;
+use jsonwebtoken::{EncodingKey, Header, encode};
 use serde::{Deserialize, Serialize};
 
 use crate::{application::{error::AppError, repository::user_repository::UserRepository}, domain::user_entity::User};
@@ -69,23 +70,35 @@ impl UserUsecase {
         Ok(UserResponse { username: result.username, name: result.name })
     }
 
-    pub async fn delete(&self, username: String) -> Result<bool, AppError> {
-        let user = self.user_repo.find_by_username(username.clone()).await?;
-
-        if user.is_none() {
-            return Err(AppError::NotFound("user not found".to_string()));
-        }
-
-        let result = self.user_repo.delete(user.unwrap().username).await?;
-
-        Ok(result)
-    }
-
     pub async fn find_by_username(&self, username: String) -> Result<Option<UserResponse>, AppError> {
         match self.user_repo.find_by_username(username).await? {
             Some(user) => Ok(Some(UserResponse { name: user.name, username: user.username })),
             None => Ok(None)
         }
+    }
+
+    pub async fn login(&self, req: UserLoginReq) -> Result<TokenResponse, AppError> {
+        let user = self.user_repo
+            .find_by_username(req.username)
+            .await?
+            .ok_or_else(|| AppError::NotFound("user not found".to_string()))?;
+
+        let is_password_valid = match bcrypt::verify(req.password, user.password.as_str()) {
+            Ok(is_valid) => is_valid,
+            Err(err) => return Err(AppError::Internal(err.to_string()))
+        };
+
+        if !is_password_valid {
+            return Err(AppError::BadRequest("Password not valid".to_string()));
+        }
+
+        let my_claims = Claims {
+            sub: user.username
+        };
+
+        let token = encode(&Header::default(), &my_claims, &EncodingKey::from_secret("secret".as_ref()).unwrap()).unwrap();
+
+        Ok(TokenResponse { token })
     }
 }
 
@@ -109,4 +122,20 @@ pub struct UpdateUserReq {
 pub struct UserResponse {
     pub username: String,
     pub name: String
+}
+
+#[derive(Deserialize)]
+pub struct UserLoginReq {
+    pub username: String,
+    pub password: String
+}
+
+#[derive(Serialize)]
+pub struct TokenResponse {
+    pub token: String
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+struct Claims {
+   sub: String,
 }

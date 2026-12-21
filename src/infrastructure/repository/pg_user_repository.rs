@@ -44,16 +44,6 @@ impl UserRepository for PgUserRepository {
         Ok(result)
     }
 
-    async fn delete(&self, username: String) -> Result<bool, AppError> {
-        match sqlx::query!(
-            "DELETE FROM users WHERE username = $1", 
-            username
-        ).execute(self.pg_pool.as_ref()).await {
-            Ok(_) => Ok(true),
-            Err(err) => return Err(AppError::Database(err))
-        }
-    }
-
     async fn find_by_username(&self, username: String) -> Result<Option<User> , AppError> {
         match sqlx::query_as!(
             User,
