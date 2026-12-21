@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use bcrypt::DEFAULT_COST;
+use serde::{Deserialize, Serialize};
 
 use crate::{application::{error::AppError, repository::user_repository::UserRepository}, domain::user_entity::User};
 
@@ -38,17 +39,29 @@ impl UserUsecase {
         Ok(UserResponse { username: result.username, name: result.name })
     }
 
-    pub async fn update(&self, req: CreateUserReq) -> Result<UserResponse, AppError> {
-        let user = self.user_repo.find_by_username(req.username.clone()).await?;
+    pub async fn update(&self, req: UpdateUserReq) -> Result<UserResponse, AppError> {
+        let mut user = self.user_repo
+            .find_by_username(req.username.clone())
+            .await?
+            .ok_or_else(|| AppError::NotFound("user not found".to_string()))?;
 
-        if user.is_none() {
-            return Err(AppError::NotFound("user not found".to_string()));
+        if let Some(name) = req.name {
+            user.name = name;
+        }
+
+        if let Some(password) = req.password {
+            let hashed_password = match bcrypt::hash(password.as_str(), DEFAULT_COST) {
+                Ok(value) => value,
+                Err(err) => { return Err(AppError::Internal(err.to_string())) }
+            };
+
+            user.password = hashed_password;
         }
 
         let user = User {
             username: req.username,
-            name: req.name,
-            password: user.unwrap().password
+            name: user.name,
+            password: user.password
         };
 
         let result = self.user_repo.update(user).await?;
@@ -56,8 +69,8 @@ impl UserUsecase {
         Ok(UserResponse { username: result.username, name: result.name })
     }
 
-    pub async fn delete(&self, req: CreateUserReq) -> Result<bool, AppError> {
-        let user = self.user_repo.find_by_username(req.username.clone()).await?;
+    pub async fn delete(&self, username: String) -> Result<bool, AppError> {
+        let user = self.user_repo.find_by_username(username.clone()).await?;
 
         if user.is_none() {
             return Err(AppError::NotFound("user not found".to_string()));
@@ -76,12 +89,23 @@ impl UserUsecase {
     }
 }
 
+#[derive(Deserialize)]
 pub struct CreateUserReq {
     pub username: String,
     pub password: String,
     pub name: String
 }
 
+#[derive(Deserialize)]
+pub struct UpdateUserReq {
+    #[serde(skip_deserializing)]
+    pub username: String,
+    pub password: Option<String>,
+    pub name: Option<String>
+}
+
+
+#[derive(Serialize)]
 pub struct UserResponse {
     pub username: String,
     pub name: String

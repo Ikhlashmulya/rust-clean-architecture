@@ -18,7 +18,6 @@ impl PgUserRepository {
 #[async_trait]
 impl UserRepository for PgUserRepository {
     
-    
     async fn create(&self, user: User) -> Result<User, AppError> {
         let result = match sqlx::query_as!(
             User,
@@ -35,8 +34,8 @@ impl UserRepository for PgUserRepository {
     async fn update(&self, user: User) -> Result<User, AppError> {
         let result = match sqlx::query_as!(
             User,
-            "UPDATE users SET username = $1, name = $2 RETURNING username, password, name", 
-            user.username, user.name
+            "UPDATE users SET password = $1, name = $2 WHERE username = $3 RETURNING username, password, name", 
+            user.password, user.name, user.username
         ).fetch_one(self.pg_pool.as_ref()).await {
             Ok(user) => user,
             Err(err) => return Err(AppError::Database(err))
