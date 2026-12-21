@@ -4,7 +4,7 @@ use axum::{Json};
 use serde_json::{Value, json};
 
 use crate::application::error::AppError;
-use crate::application::usecase::user_usecase::{CreateUserReq, UpdateUserReq, UserLoginReq};
+use crate::application::dto::user_dto::{CreateUserReq, UpdateUserReq, UserLoginReq};
 use crate::infrastructure::app::AppDependencies;
 
 pub async fn create_user(

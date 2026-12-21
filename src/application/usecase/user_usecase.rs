@@ -2,9 +2,8 @@ use std::sync::Arc;
 
 use bcrypt::DEFAULT_COST;
 use jsonwebtoken::{EncodingKey, Header, encode};
-use serde::{Deserialize, Serialize};
 
-use crate::{application::{error::AppError, repository::user_repository::UserRepository}, domain::user_entity::User};
+use crate::{application::{dto::user_dto::{Claims, CreateUserReq, TokenResponse, UpdateUserReq, UserLoginReq, UserResponse}, error::AppError, repository::user_repository::UserRepository}, domain::user_entity::User};
 
 pub struct UserUsecase {
     user_repo: Arc<dyn UserRepository>
@@ -70,13 +69,6 @@ impl UserUsecase {
         Ok(UserResponse { username: result.username, name: result.name })
     }
 
-    pub async fn find_by_username(&self, username: String) -> Result<Option<UserResponse>, AppError> {
-        match self.user_repo.find_by_username(username).await? {
-            Some(user) => Ok(Some(UserResponse { name: user.name, username: user.username })),
-            None => Ok(None)
-        }
-    }
-
     pub async fn login(&self, req: UserLoginReq) -> Result<TokenResponse, AppError> {
         let user = self.user_repo
             .find_by_username(req.username)
@@ -100,42 +92,4 @@ impl UserUsecase {
 
         Ok(TokenResponse { token })
     }
-}
-
-#[derive(Deserialize)]
-pub struct CreateUserReq {
-    pub username: String,
-    pub password: String,
-    pub name: String
-}
-
-#[derive(Deserialize)]
-pub struct UpdateUserReq {
-    #[serde(skip_deserializing)]
-    pub username: String,
-    pub password: Option<String>,
-    pub name: Option<String>
-}
-
-
-#[derive(Serialize)]
-pub struct UserResponse {
-    pub username: String,
-    pub name: String
-}
-
-#[derive(Deserialize)]
-pub struct UserLoginReq {
-    pub username: String,
-    pub password: String
-}
-
-#[derive(Serialize)]
-pub struct TokenResponse {
-    pub token: String
-}
-
-#[derive(Debug, Serialize, Deserialize)]
-struct Claims {
-   sub: String,
 }
