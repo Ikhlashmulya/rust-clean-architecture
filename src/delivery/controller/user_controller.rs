@@ -1,10 +1,10 @@
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
-use axum::{Json};
+use axum::{Extension, Json};
 use serde_json::{Value, json};
 
 use crate::application::error::AppError;
-use crate::application::dto::user_dto::{CreateUserReq, UpdateUserReq, UserLoginReq};
+use crate::application::dto::user_dto::{Claims, CreateUserReq, UpdateUserReq, UserLoginReq};
 use crate::infrastructure::app::AppDependencies;
 
 pub async fn create_user(
@@ -18,8 +18,10 @@ pub async fn create_user(
 
 pub async fn update_user(
     State(deps): State<AppDependencies>,
-    Json(request): Json<UpdateUserReq>
+    Extension(claims): Extension<Claims>,
+    Json(mut request): Json<UpdateUserReq>
 ) -> Result<(StatusCode, Json<Value>), AppError> {
+    request.username = claims.sub;
     let response = deps.user_usecase.update(request).await?;
 
     Ok((StatusCode::OK, Json(json!({ "data": response }))))

@@ -1,9 +1,6 @@
 use std::sync::Arc;
 
-use bcrypt::DEFAULT_COST;
-use jsonwebtoken::{EncodingKey, Header, encode};
-
-use crate::{application::{dto::user_dto::{Claims, CreateUserReq, TokenResponse, UpdateUserReq, UserLoginReq, UserResponse}, error::AppError, repository::user_repository::UserRepository}, domain::user_entity::User};
+use crate::{application::{dto::user_dto::{Claims, CreateUserReq, TokenResponse, UpdateUserReq, UserLoginReq, UserResponse}, error::AppError, repository::user_repository::UserRepository}, domain::user_entity::User, infrastructure::security::{generate_token, hash_password, verify_password}};
 
 pub struct UserUsecase {
     user_repo: Arc<dyn UserRepository>
@@ -23,10 +20,7 @@ impl UserUsecase {
 
         drop(user);
 
-        let hashed_password = match bcrypt::hash(req.password.as_str(), DEFAULT_COST) {
-            Ok(value) => value,
-            Err(err) => { return Err(AppError::Internal(err.to_string())) }
-        };
+        let hashed_password = hash_password(req.password)?;
 
         let user = User {
             username: req.username,
@@ -50,10 +44,7 @@ impl UserUsecase {
         }
 
         if let Some(password) = req.password {
-            let hashed_password = match bcrypt::hash(password.as_str(), DEFAULT_COST) {
-                Ok(value) => value,
-                Err(err) => { return Err(AppError::Internal(err.to_string())) }
-            };
+            let hashed_password = hash_password(password)?;
 
             user.password = hashed_password;
         }
@@ -75,20 +66,13 @@ impl UserUsecase {
             .await?
             .ok_or_else(|| AppError::NotFound("user not found".to_string()))?;
 
-        let is_password_valid = match bcrypt::verify(req.password, user.password.as_str()) {
-            Ok(is_valid) => is_valid,
-            Err(err) => return Err(AppError::Internal(err.to_string()))
-        };
+        let is_password_valid = verify_password(req.password, user.password)?;
 
         if !is_password_valid {
             return Err(AppError::BadRequest("Password not valid".to_string()));
         }
 
-        let my_claims = Claims {
-            sub: user.username
-        };
-
-        let token = encode(&Header::default(), &my_claims, &EncodingKey::from_secret("secret".as_ref()).unwrap()).unwrap();
+        let token = generate_token(user.username.as_str(), "secret")?;
 
         Ok(TokenResponse { token })
     }

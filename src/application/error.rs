@@ -4,7 +4,8 @@ pub enum AppError {
     Database(sqlx::Error),
     Internal(String),
     NotFound(String),
-    BadRequest(String)
+    BadRequest(String),
+    Unauthorized(String)
 }
 
 impl IntoResponse for AppError {
@@ -14,6 +15,7 @@ impl IntoResponse for AppError {
             AppError::Internal(_) => (StatusCode::INTERNAL_SERVER_ERROR, "internal server error".to_string()),
             AppError::NotFound(err) => (StatusCode::NOT_FOUND, err),
             AppError::BadRequest(err) => (StatusCode::BAD_REQUEST, err),
+            AppError::Unauthorized(err) => (StatusCode::UNAUTHORIZED, err),
         };
 
         (status, message).into_response()

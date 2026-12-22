@@ -33,7 +33,8 @@ pub struct TokenResponse {
     pub token: String
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct Claims {
    pub sub: String,
+   pub exp: usize
 }

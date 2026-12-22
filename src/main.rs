@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
-use axum::{Router, routing::post};
+use axum::{Router, middleware, routing::{patch, post}};
 use tokio::net::TcpListener;
 
-use crate::{application::usecase::user_usecase::UserUsecase, delivery::controller::user_controller::{create_user, login}, infrastructure::{app::AppDependencies, repository::pg_user_repository::PgUserRepository}};
+use crate::{application::usecase::user_usecase::UserUsecase, delivery::{controller::user_controller::{create_user, login, update_user}, middleware::auth_middleware::auth_middleware}, infrastructure::{app::AppDependencies, repository::pg_user_repository::PgUserRepository}};
 
 mod domain;
 mod application;
@@ -18,10 +18,19 @@ async fn main() {
     let user_repo = Arc::new(PgUserRepository::new(db_pool.clone()));
     let user_usecase = Arc::new(UserUsecase::new(user_repo));
     
-    let app = Router::new()
+    let public_routes = Router::new()
         .route("/users", post(create_user))
-        .route("/users/login", post(login))
+        .route("/users/login", post(login));
+
+    let private_routes = Router::new()
+        .route("/users", patch(update_user))
+        .layer(middleware::from_fn(auth_middleware));
+
+    let app = Router::new()
+        .merge(public_routes)
+        .merge(private_routes)
         .with_state(AppDependencies { user_usecase });
+    
     let listener = TcpListener::bind("0.0.0.0:3000").await.unwrap();
     axum::serve(listener, app).await.unwrap();
 }
