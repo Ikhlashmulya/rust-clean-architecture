@@ -1,13 +1,13 @@
-use axum::extract::{Path, State};
+use axum::extract::{State};
 use axum::http::StatusCode;
 use axum::{Extension, Json};
 use serde_json::{Value, json};
 
 use crate::application::error::AppError;
 use crate::application::dto::user_dto::{Claims, CreateUserReq, UpdateUserReq, UserLoginReq};
-use crate::infrastructure::app::AppDependencies;
+use crate::infrastructure::server::AppDependencies;
 
-pub async fn create_user(
+pub async fn create(
     State(deps): State<AppDependencies>,
     Json(request): Json<CreateUserReq>
 ) -> Result<(StatusCode, Json<Value>), AppError> {
@@ -16,7 +16,7 @@ pub async fn create_user(
     Ok((StatusCode::OK, Json(json!({ "data": response }))))
 }
 
-pub async fn update_user(
+pub async fn update(
     State(deps): State<AppDependencies>,
     Extension(claims): Extension<Claims>,
     Json(mut request): Json<UpdateUserReq>

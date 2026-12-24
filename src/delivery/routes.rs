@@ -1,0 +1,15 @@
+use axum::{Router, middleware, routing::{patch, post}};
+
+use crate::{delivery::{self, controller::user_controller}, infrastructure::server::AppDependencies};
+
+pub fn create_public_routes() -> Router<AppDependencies> {
+    Router::new()
+        .route("/users", post(user_controller::create))
+        .route("/users/login", post(user_controller::login))
+}
+
+pub fn create_private_routes() -> Router<AppDependencies> {
+    Router::new()
+        .route("/users", patch(user_controller::update))
+        .layer(middleware::from_fn(delivery::middleware::auth_middleware::auth))
+}

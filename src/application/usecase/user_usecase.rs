@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crate::{application::{dto::user_dto::{Claims, CreateUserReq, TokenResponse, UpdateUserReq, UserLoginReq, UserResponse}, error::AppError, repository::user_repository::UserRepository}, domain::user_entity::User, infrastructure::security::{generate_token, hash_password, verify_password}};
+use crate::{application::{dto::user_dto::{CreateUserReq, TokenResponse, UpdateUserReq, UserLoginReq, UserResponse}, error::AppError, repository::user_repository::UserRepository}, domain::user_entity::User, infrastructure::security::{generate_token, hash_password, verify_password}};
 
 pub struct UserUsecase {
     user_repo: Arc<dyn UserRepository>

@@ -2,7 +2,7 @@ use axum::{extract::Request, http::{header}, middleware::Next, response::Respons
 
 use crate::{application::error::AppError, infrastructure::security::{verify_token}};
 
-pub async fn auth_middleware(mut req: Request, next: Next) -> Result<Response, AppError> {
+pub async fn auth(mut req: Request, next: Next) -> Result<Response, AppError> {
     let Some(auth_header) = req
         .headers()
         .get(header::AUTHORIZATION)
