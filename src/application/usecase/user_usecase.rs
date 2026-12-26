@@ -1,5 +1,7 @@
 use std::sync::Arc;
 
+use validator::Validate;
+
 use crate::{application::{dto::user_dto::{CreateUserReq, TokenResponse, UpdateUserReq, UserLoginReq, UserResponse}, error::AppError, repository::user_repository::UserRepository}, domain::user_entity::User, infrastructure::security::{generate_token, hash_password, verify_password}};
 
 pub struct UserUsecase {
@@ -12,6 +14,11 @@ impl UserUsecase {
     }
 
     pub async fn create(&self, req: CreateUserReq) -> Result<UserResponse, AppError> {
+        match req.validate() {
+            Ok(_) => (),
+            Err(err) => return Err(AppError::BadRequest(err.to_string())),
+        }
+        
         let user = self.user_repo.find_by_username(req.username.clone()).await?;
 
         if user.is_some() {
@@ -34,6 +41,11 @@ impl UserUsecase {
     }
 
     pub async fn update(&self, req: UpdateUserReq) -> Result<UserResponse, AppError> {
+        match req.validate() {
+            Ok(_) => (),
+            Err(err) => return Err(AppError::BadRequest(err.to_string())),
+        }
+        
         let mut user = self.user_repo
             .find_by_username(req.username.clone())
             .await?
@@ -61,6 +73,11 @@ impl UserUsecase {
     }
 
     pub async fn login(&self, req: UserLoginReq) -> Result<TokenResponse, AppError> {
+        match req.validate() {
+            Ok(_) => (),
+            Err(err) => return Err(AppError::BadRequest(err.to_string())),
+        }
+        
         let user = self.user_repo
             .find_by_username(req.username)
             .await?
@@ -75,5 +92,14 @@ impl UserUsecase {
         let token = generate_token(user.username.as_str(), "secret")?;
 
         Ok(TokenResponse { token })
+    }
+
+    pub async fn find_by_username(&self, username: String) -> Result<UserResponse, AppError> {
+        let user = self.user_repo
+            .find_by_username(username)
+            .await?
+            .ok_or_else(|| AppError::NotFound("user not found".to_string()))?;
+
+        Ok(UserResponse { name: user.name, username: user.username })
     }
 }

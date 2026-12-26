@@ -35,3 +35,14 @@ pub async fn login(
 
     Ok((StatusCode::OK, Json(json!({ "data": response }))))
 }
+
+pub async fn get_profile(
+    State(deps): State<AppDependencies>,
+    Extension(claims): Extension<Claims>
+) -> Result<(StatusCode, Json<Value>), AppError>{
+    let username = claims.sub;
+
+    let response = deps.user_usecase.find_by_username(username).await?;
+
+    Ok((StatusCode::OK, Json(json!({ "data": response }))))
+}

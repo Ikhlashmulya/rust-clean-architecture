@@ -1,18 +1,25 @@
 use serde::{Deserialize, Serialize};
+use validator::Validate;
 
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Validate)]
 pub struct CreateUserReq {
+    #[validate(length(min=1, max=100))]
     pub username: String,
+    #[validate(length(min=8, max=100))]
     pub password: String,
+    #[validate(length(min=1, max=100))]
     pub name: String
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Validate)]
 pub struct UpdateUserReq {
     #[serde(skip_deserializing)]
+    #[validate(length(min=1, max=100))]
     pub username: String,
+    #[validate(length(min=8, max=100))]
     pub password: Option<String>,
+    #[validate(length(min=1, max=100))]
     pub name: Option<String>
 }
 
@@ -22,9 +29,11 @@ pub struct UserResponse {
     pub name: String
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Validate)]
 pub struct UserLoginReq {
+    #[validate(length(min=1, max=100))]
     pub username: String,
+    #[validate(length(min=8, max=100))]
     pub password: String
 }
 
