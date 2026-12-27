@@ -89,7 +89,7 @@ impl UserUsecase {
             return Err(AppError::BadRequest("Password not valid".to_string()));
         }
 
-        let token = generate_token(user.username.as_str(), "secret")?;
+        let token = generate_token(user.username.as_str())?;
 
         Ok(TokenResponse::from(token))
     }

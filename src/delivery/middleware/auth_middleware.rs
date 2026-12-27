@@ -16,7 +16,7 @@ pub async fn auth(mut req: Request, next: Next) -> Result<Response, AppError> {
 
     let token: Vec<&str> = auth_header.split(' ').collect();
 
-    let claims = verify_token(token[1], "secret")?;
+    let claims = verify_token(token[1])?;
 
     req.extensions_mut().insert(claims);
     

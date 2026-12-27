@@ -17,7 +17,9 @@ async fn main() {
     let user_repo = Arc::new(PgUserRepository::new(db_pool.clone()));
     let user_usecase = Arc::new(UserUsecase::new(user_repo));
     
-    tracing::info!("server running on 0.0.0.0:3000");
+    let port = std::env::var("APP_PORT").expect("cannot load env APP_PORT");
+    
+    tracing::info!("server running on 0.0.0.0:{}", port);
     let server = Server::new(AppDependencies { user_usecase });
-    server.run().await;
+    server.run(port).await;
 }

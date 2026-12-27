@@ -19,13 +19,13 @@ impl Server {
         Self { deps }
     }
 
-    pub async fn run(&self) {
+    pub async fn run(&self, port: String) {
         let app = Router::new()
             .merge(routes::create_public_routes())
             .merge(routes::create_private_routes())
             .with_state(AppDependencies { user_usecase: self.deps.user_usecase.clone() });
         
-        let listener = TcpListener::bind("0.0.0.0:3000").await.unwrap();
+        let listener = TcpListener::bind(format!("0.0.0.0:{}",port)).await.unwrap();
         axum::serve(listener, app).await.unwrap();
     }
 }
