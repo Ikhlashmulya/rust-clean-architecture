@@ -8,14 +8,14 @@ use crate::application::{dto::user_dto::Claims, error::AppError};
 pub fn hash_password(password: String) -> Result<String, AppError> {
     match bcrypt::hash(password, DEFAULT_COST) {
         Ok(hashed) => Ok(hashed),
-        Err(_) => Err(AppError::Internal),
+        Err(err) => Err(AppError::Internal(err.to_string())),
     }
 }
 
 pub fn verify_password(password: String, hash: String) -> Result<bool, AppError> {
     match bcrypt::verify(password, hash.as_str()) {
         Ok(is_valid) => Ok(is_valid),
-        Err(_) => Err(AppError::Internal),
+        Err(err) => Err(AppError::Internal(err.to_string())),
     }
 }
 
@@ -24,7 +24,7 @@ const ONE_DAY: usize = 60 * 60 * 24;
 pub fn generate_token(sub: &str, secret: &str) -> Result<String, AppError> {
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
-        .map_err(|_| AppError::Internal)?
+        .map_err(|err| AppError::Internal(err.to_string()))?
         .as_secs() as usize;
 
     let claims = Claims {

@@ -1,6 +1,6 @@
 pub enum AppError {
     Database(sqlx::Error),
-    Internal,
+    Internal(String),
     NotFound(String),
     BadRequest(String),
     Unauthorized(String)

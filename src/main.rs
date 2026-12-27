@@ -10,12 +10,14 @@ mod delivery;
 #[tokio::main]
 async fn main() {
     dotenvy::dotenv().ok().expect("cannot load env");
+    infrastructure::logger::init_logger();
     
     let database_url = std::env::var("DATABASE_URL").expect("cannot load DATABASE_URL");
     let db_pool = Arc::new(infrastructure::db::new_database(database_url.as_str()).await);
     let user_repo = Arc::new(PgUserRepository::new(db_pool.clone()));
     let user_usecase = Arc::new(UserUsecase::new(user_repo));
     
+    tracing::info!("server running on 0.0.0.0:3000");
     let server = Server::new(AppDependencies { user_usecase });
     server.run().await;
 }

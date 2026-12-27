@@ -16,3 +16,5 @@ sqlx = { version = "0.9.1", features = ["runtime-tokio", "tls-rustls", "postgres
 tokio = { version = "1.54.2", features = ["full"] }
 validator = { version = "0.21.0", features = ["derive"] }
 jsonwebtoken = { version = "12", features = ["aws_lc_rs"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
