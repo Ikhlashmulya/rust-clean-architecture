@@ -37,7 +37,7 @@ impl UserUsecase {
 
         let result = self.user_repo.create(user).await?;
 
-        Ok(UserResponse { username: result.username, name: result.name })
+        Ok(UserResponse::from(result))
     }
 
     pub async fn update(&self, req: UpdateUserReq) -> Result<UserResponse, AppError> {
@@ -69,7 +69,7 @@ impl UserUsecase {
 
         let result = self.user_repo.update(user).await?;
 
-        Ok(UserResponse { username: result.username, name: result.name })
+        Ok(UserResponse::from(result))
     }
 
     pub async fn login(&self, req: UserLoginReq) -> Result<TokenResponse, AppError> {
@@ -91,7 +91,7 @@ impl UserUsecase {
 
         let token = generate_token(user.username.as_str(), "secret")?;
 
-        Ok(TokenResponse { token })
+        Ok(TokenResponse::from(token))
     }
 
     pub async fn find_by_username(&self, username: String) -> Result<UserResponse, AppError> {
@@ -100,6 +100,6 @@ impl UserUsecase {
             .await?
             .ok_or_else(|| AppError::NotFound("user not found".to_string()))?;
 
-        Ok(UserResponse { name: user.name, username: user.username })
+        Ok(UserResponse::from(user))
     }
 }

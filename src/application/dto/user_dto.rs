@@ -1,6 +1,8 @@
 use serde::{Deserialize, Serialize};
 use validator::Validate;
 
+use crate::domain::user_entity::User;
+
 
 #[derive(Deserialize, Validate)]
 pub struct CreateUserReq {
@@ -29,6 +31,12 @@ pub struct UserResponse {
     pub name: String
 }
 
+impl From<User> for UserResponse {
+    fn from(value: User) -> Self {
+        UserResponse { username: value.username, name: value.name }
+    }
+}
+
 #[derive(Deserialize, Validate)]
 pub struct UserLoginReq {
     #[validate(length(min=1, max=100))]
@@ -40,6 +48,12 @@ pub struct UserLoginReq {
 #[derive(Serialize)]
 pub struct TokenResponse {
     pub token: String
+}
+
+impl From<String> for TokenResponse {
+    fn from(value: String) -> Self {
+        TokenResponse { token: value }
+    }
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
