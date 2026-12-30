@@ -18,3 +18,4 @@ validator = { version = "0.21.0", features = ["derive"] }
 jsonwebtoken = { version = "12", features = ["aws_lc_rs"] }
 tracing = "0.1.45"
 tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+lapin = "4.13.1"
